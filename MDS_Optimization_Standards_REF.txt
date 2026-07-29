@@ -1,0 +1,33 @@
+Job Design 
+NAMING CONVENTION - INGESTION JOB: <catalog>_<schema>_<subject>_<process>_<frequency>
+- 1 Databricks job per spreadsheet
+- Trigger will be file arrival - unless there is a NAS dependency 
+- Set up email notification on FAIL
+
+Notebook Design
+NAMING CONVENTION - INGESTION SCRIPT: load_<schema>_<frequency>_<table_name>
+NAMING CONVENTION - DDL SCRIPT: create_<schema>_<table_name> 
+- Read the file from a Volumes location
+- Define a schema and validate against the incoming file
+- Assume no transformations at this point
+- Overwrite the data in target table
+- Archive the file to a raw Volumes location
+- Log the run to a table 
+
+Table Design
+NAMING CONVENTION - <env>.<schema>.mds_<datasource-desc>
+- Volumes location = dev/prep
+- Target table = dev.raw
+- Archive location = dev/raw
+- Logging table = dev.stranger_things
+
+Open Questions
+Tredence
+- Will all of the manual Excel uploads be via the MDS Optimization app UI or will we need to account for other cases? (Example: a NAS upload)
+- Should we repurpose the Databricks ingestion jobs we are creating for the UI upload -> Databricks table flow? What about any transformations done on top of these? Should we also manage the job logging and/or delta logic?
+- What is the current default TIME TRAVEL window for delta tables? Does this need to be expanded?
+- Are the business users okay with receiving failure notifications on the Databricks jobs?
+- How will the UI behave if the Databricks process in the backend fails?
+- Are there any cases where an input table for the model being created in "apps" schema, will be a 1:1 match to the source table? (Example: Excel inputs) If they are a 1:1, is "apps" really the best place for these?
+- Within ml/Tredence folder in Git repo, is there a preferred path or format for the ingestion scripts?
+- What is the Databricks app going to be called?
